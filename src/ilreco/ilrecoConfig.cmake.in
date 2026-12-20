@@ -1,4 +1,6 @@
 @PACKAGE_INIT@
 
 include("${CMAKE_CURRENT_LIST_DIR}/ilrecoTargets.cmake")
+# folder of the installed shower-profile tables prof_pwo.dat and prof_lg.dat
+set_and_check(ilreco_DATA_DIR "@PACKAGE_ILRECO_INSTALL_DATADIR@")
 check_required_components(ilreco)

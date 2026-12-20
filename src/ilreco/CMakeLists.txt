@@ -16,19 +16,28 @@ target_include_directories(ilreco PUBLIC
 if(UNIX)
     target_link_libraries(ilreco PUBLIC m)
 endif()
+# position-independent code: the static library can then go into shared
+# objects too (plugins, python extensions), also with compilers that do not
+# build position-independent executables by default
 set_target_properties(ilreco PROPERTIES
+    POSITION_INDEPENDENT_CODE ON
     VERSION ${PROJECT_VERSION}
     SOVERSION ${PROJECT_VERSION_MAJOR}
     PUBLIC_HEADER "ilreco.h;ilreco.hpp")
 
 include(GNUInstallDirs)
+set(ILRECO_INSTALL_DATADIR ${CMAKE_INSTALL_DATADIR}/ilreco)
+# the shower-profile tables for a project that embeds ilreco
+# (add_subdirectory / FetchContent); find_package sets the installed location
+set(ilreco_DATA_DIR "${PROJECT_SOURCE_DIR}/data" CACHE INTERNAL
+    "folder of the ilreco shower-profile tables prof_pwo.dat and prof_lg.dat")
 install(TARGETS ilreco EXPORT ilrecoTargets
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
     PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(FILES ${PROJECT_SOURCE_DIR}/data/prof_pwo.dat
               ${PROJECT_SOURCE_DIR}/data/prof_lg.dat
-        DESTINATION ${CMAKE_INSTALL_DATADIR}/ilreco)
+        DESTINATION ${ILRECO_INSTALL_DATADIR})
 
 install(EXPORT ilrecoTargets
     NAMESPACE ilreco::
@@ -38,7 +47,8 @@ include(CMakePackageConfigHelpers)
 configure_package_config_file(
     ${CMAKE_CURRENT_LIST_DIR}/ilrecoConfig.cmake.in
     ${CMAKE_CURRENT_BINARY_DIR}/ilrecoConfig.cmake
-    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ilreco)
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ilreco
+    PATH_VARS ILRECO_INSTALL_DATADIR)
 write_basic_package_version_file(
     ${CMAKE_CURRENT_BINARY_DIR}/ilrecoConfigVersion.cmake
     VERSION ${PROJECT_VERSION}

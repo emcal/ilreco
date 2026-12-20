@@ -55,9 +55,14 @@ This installs the library, both headers, the profile tables
 `find_package`:
 
 ```cmake
-find_package(ilreco REQUIRED)
+find_package(ilreco 1.0 REQUIRED)
 target_link_libraries(your_target PRIVATE ilreco::ilreco)
 ```
+
+The package sets `ilreco_DATA_DIR`, the folder of the installed profile
+tables (`prof_pwo.dat`, `prof_lg.dat`); the version check accepts any 1.x.
+The library is built as position-independent code, so the static library
+also links into shared objects (plugins, Python extensions).
 
 Or embed it directly with FetchContent — the test suite is skipped
 automatically when ilreco is not the top-level project:
@@ -70,3 +75,5 @@ FetchContent_Declare(ilreco
 FetchContent_MakeAvailable(ilreco)
 target_link_libraries(your_target PRIVATE ilreco::ilreco)
 ```
+
+Embedded, `ilreco_DATA_DIR` points at the profile tables in the source tree.
